@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GradeLens - Student Marks Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--muted:#5c6b8a;--bg:#e9eef7;--line:#d5dded;--teal:#0e9f8e;--teal-d:#087a6c;--amber:#f2a516;--red:#d64550}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5}
+header{background:var(--ink);color:#fff;padding:22px 20px 64px}
+.wrap,main{max-width:1080px;margin:0 auto}
+h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,5vw,42px);margin:0}
+header p{margin:4px 0 14px;color:#b9c6e4}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#cdd8f0;text-decoration:none;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px;border:1.5px solid #34466e}
+nav a.on{background:var(--teal);border-color:var(--teal);color:#fff}
+main{margin-top:-42px;padding:0 20px 40px}
+.page{display:grid;gap:20px}.page[hidden]{display:none}
+.two{grid-template-columns:1.1fr .9fr}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 6px 24px rgba(20,33,61,.08)}
+h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,159,142,.18)}
+input[type=range]{padding:0;accent-color:var(--teal)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:500;padding:0 6px 6px 0}
+td{padding:4px 6px 4px 0}
+.x{border:none;background:none;color:var(--red);font-size:20px;cursor:pointer}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--teal-d)}.btn.alt{background:#fff;color:var(--teal-d);border:1.5px solid var(--teal)}.btn.stop{background:var(--red)}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.warn{color:var(--red);font-size:13px;min-height:18px}
+.grade-box{display:flex;align-items:center;gap:20px}
+.ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p)*1%),#e4eaf5 0);display:grid;place-items:center;flex:none}
+.ring div{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:36px}
+.big{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:800}
+.stack{display:flex;height:20px;border-radius:8px;overflow:hidden;background:#e4eaf5;margin:14px 0 6px}
+.stack span{height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.goal{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.ok{background:#d9f4ef;color:var(--teal-d)}.bad{background:#fde3e5;color:var(--red)}.mid{background:#fdf0d0;color:#8a5b00}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.stats div{background:#f4f7fc;border-radius:12px;padding:12px}
+.stats b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:26px}
+.stats small{color:var(--muted)}
+.timer{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:54px;letter-spacing:1px;margin:6px 0}
+.bar{height:12px;background:#e4eaf5;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar span{display:block;height:100%;background:var(--teal);transition:width .4s}
+.chart{display:flex;align-items:flex-end;gap:10px;height:140px;margin-top:10px}
+.chart div{flex:1;text-align:center;font-size:12px;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.chart i{display:block;background:var(--teal);border-radius:6px 6px 0 0;min-height:3px;transition:height .4s}
+.chart div:last-child i{background:var(--amber)}
+.todo{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.todo input{width:auto}.todo span{flex:1}.todo.d span{text-decoration:line-through;color:var(--muted)}
+.line{display:flex;gap:8px;margin-top:10px}
+.sl{margin-bottom:14px}.sl b{float:right;color:var(--teal-d)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>GradeLens</h1>
+<p>Predict your grade, plan your finals, track your study time.</p>
+<nav id="nav"><a href="#predict">Predict</a><a href="#final">Final plan</a><a href="#tracker">Study tracker</a><a href="#whatif">What-if</a></nav>
+</div></header>
+
+<main>
+<!-- PAGE 1 -->
+<div class="page two" id="p-predict">
+<section class="card">
+<h2>Your course</h2>
+<div class="row">
+<div><label>Course</label><input id="cname"></div>
+<div><label>Credit hours</label><input id="credits" type="number" min="1" max="6"></div>
+<div><label>Study hours / week</label><input id="hours" type="number" min="0" max="60" step="0.5"></div>
+</div>
+<div class="row">
+<div><label>Attendance %</label><input id="att" type="number" min="0" max="100"></div>
+<div style="grid-column:span 2"><label>Grade I want</label><select id="target"></select></div>
+</div>
+<h2 style="margin-top:14px">Assessments</h2>
+<table><thead><tr><th>Name</th><th>Weight %</th><th>Score % (blank = not done)</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="line"><button class="btn alt" id="addRow">+ Add assessment</button></div>
+<div class="warn" id="warn"></div>
+<p class="hint">Results update as you type. After midterms, enter your scores and leave the rest blank.</p>
+</section>
+<section class="card" id="out"></section>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="p-final" hidden>
+<section class="card">
+<h2>Final exam plan</h2>
+<div class="row">
+<div><label>Which assessment is your final?</label><select id="fsel"></select></div>
+<div><label>Exam date</label><input id="exam" type="date"></div>
+<div><label>Target grade</label><select id="target2"></select></div>
+</div>
+<div id="fout"></div>
+</section>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="p-tracker" hidden>
+<div class="page two">
+<section class="card">
+<h2>Study timer</h2>
+<div class="timer" id="clock">00:00:00</div>
+<label>Studying</label><select id="tsel"></select>
+<div class="line"><button class="btn" id="tbtn">Start</button></div>
+<div class="line"><input id="mins" type="number" min="1" placeholder="Or add minutes manually"><button class="btn alt" id="madd">Add</button></div>
+<div class="stats" id="tstats"></div>
+</section>
+<section class="card">
+<h2>Last 7 days</h2>
+<div id="wk"></div>
+<div class="chart" id="chart"></div>
+<div class="line"><button class="btn alt" id="demo">Fill sample data</button><button class="btn alt" id="clr">Clear log</button></div>
+</section>
+</div>
+<section class="card">
+<h2>Final exam topics</h2>
+<div id="tprog"></div>
+<div id="tlist"></div>
+<div class="line"><input id="tnew" placeholder="Add a topic, e.g. Decision trees"><button class="btn" id="tadd">Add</button></div>
+</section>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="p-whatif" hidden>
+<section class="card">
+<h2>What if...</h2>
+<p class="hint" style="margin-top:0">Move the sliders to test a plan before you commit to it.</p>
+<div class="sl"><label>Study hours per week <b id="vh"></b></label><input id="wh" type="range" min="0" max="30" step="0.5"></div>
+<div class="sl"><label>Attendance <b id="va"></b></label><input id="wa" type="range" min="0" max="100"></div>
+<div class="sl"><label>Average score on remaining work <b id="vs"></b></label><input id="ws" type="range" min="0" max="100"></div>
+<div id="wout"></div>
+</section>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const SCALE=[["A",85],["A-",80],["B+",75],["B",71],["B-",68],["C+",64],["C",60],["C-",57],["D",50],["F",0]];
+const gradeOf=m=>SCALE.find(g=>m>=g[1])[0];
+
+// ---------- ML model: linear regression trained in the browser on synthetic data ----------
+// predicts average % on remaining assessments from: average so far, study hours per credit hour, attendance
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rand=rng(42);
+const feat=(p,h,a)=>[1,p/100,clamp(h,0,6)/6,a/100];
+const X=[],Y=[];
+for(let i=0;i<500;i++){const p=30+rand()*70,h=rand()*6,a=50+rand()*50;
+  X.push(feat(p,h,a));Y.push(clamp(.08+.52*p/100+.2*h/6+.16*a/100+(rand()-.5)*.1,0,1));}
+const W=[0,0,0,0];
+for(let k=0;k<6000;k++){const g=[0,0,0,0];
+  for(let i=0;i<X.length;i++){const e=X[i].reduce((s,v,j)=>s+v*W[j],0)-Y[i];for(let j=0;j<4;j++)g[j]+=e*X[i][j]}
+  for(let j=0;j<4;j++)W[j]-=.5*g[j]/X.length}
+const predictRate=(p,hw,cr,a)=>clamp(feat(p,hw/cr,a).reduce((s,v,j)=>s+v*W[j],0),0,1);
+
+// ---------- state ----------
+const today=()=>new Date().toLocaleDateString("en-CA");
+let S=(()=>{try{const j=JSON.parse(localStorage.getItem("gradelens"));if(j)return j}catch(e){}
+ return{course:"Machine Learning",credits:3,hours:5,att:90,target:80,exam:"",finalName:"Final exam",
+  rows:[{n:"Quizzes",w:15,s:70},{n:"Assignments",w:15,s:80},{n:"Midterm",w:30,s:62},{n:"Project",w:15,s:""},{n:"Final exam",w:25,s:""}],
+  topics:[],log:[]}})();
+const save=()=>{try{localStorage.setItem("gradelens",JSON.stringify(S))}catch(e){}};
+
+function calc(h=S.hours,a=S.att,ov=null){
+  const done=S.rows.filter(r=>r.s!==""),pend=S.rows.filter(r=>r.s==="");
+  const earned=sum(done,r=>r.w*r.s/100),doneW=sum(done,r=>r.w),pendW=sum(pend,r=>r.w);
+  const past=doneW?earned/doneW*100:60;
+  const rate=ov!==null?ov/100:predictRate(past,h,S.credits,a);
+  return{earned,doneW,pendW,total:sum(S.rows,r=>r.w),past,rate,final:earned+pendW*rate,pend};
+}
+function hoursFor(need,c,a=S.att){for(let x=0;x<=40;x+=.5)if(predictRate(c.past,x,S.credits,a)*100>=need)return x;return null}
+
+// ---------- page 1: predict ----------
+SCALE.slice(0,-1).forEach(g=>{$("target").add(new Option(g[0]+" ("+g[1]+"%+)",g[1]));$("target2").add(new Option(g[0]+" ("+g[1]+"%+)",g[1]))});
+[["cname","course"],["credits","credits"],["hours","hours"],["att","att"],["target","target"]].forEach(([id,k])=>{
+  $(id).value=S[k];
+  $(id).oninput=()=>{S[k]=$(id).type==="number"||id==="target"?+$(id).value:$(id).value;save();renderResult()}});
+function buildRows(){const tb=$("rows");tb.innerHTML="";
+  S.rows.forEach((r,i)=>{const tr=document.createElement("tr");
+    tr.innerHTML='<td><input></td><td><input type="number" min="0" max="100"></td><td><input type="number" min="0" max="100"></td><td><button class="x">&times;</button></td>';
+    const ip=tr.querySelectorAll("input");ip[0].value=r.n;ip[1].value=r.w;ip[2].value=r.s;
+    ip[0].oninput=()=>{r.n=ip[0].value;save()};
+    ip[1].oninput=()=>{r.w=+ip[1].value||0;save();renderResult()};
+    ip[2].oninput=()=>{r.s=ip[2].value===""?"":clamp(+ip[2].value,0,100);save();renderResult()};
+    tr.querySelector(".x").onclick=()=>{S.rows.splice(i,1);save();buildRows();renderResult()};
+    tb.appendChild(tr)})}
+$("addRow").onclick=()=>{S.rows.push({n:"New item",w:0,s:""});save();buildRows()};
+
+function renderResult(){
+  const c=calc();
+  $("warn").textContent=Math.abs(c.total-100)>.01?`Weights add up to ${c.total}%, they should add up to 100%.`:"";
+  const pw=c.pendW*c.rate,lost=c.doneW-c.earned;
+  let h=`<h2>${S.course.replace(/</g,"&lt;")||"Your course"}</h2>
+  <div class="grade-box"><div class="ring" style="--p:${clamp(c.final,0,100)}"><div>${gradeOf(c.final)}</div></div>
+  <div><div class="big">${c.final.toFixed(1)}%</div><div class="hint" style="margin:0">Predicted final. You are at ${c.past.toFixed(0)}% so far and the model expects about ${(c.rate*100).toFixed(0)}% on the rest.</div></div></div>
+  <div class="stack"><span style="width:${c.earned}%;background:var(--teal)"></span><span style="width:${pw}%;background:var(--amber)"></span><span style="width:${lost}%;background:#c3cde2"></span></div>
+  <div class="legend"><span><i style="background:var(--teal)"></i>Earned ${c.earned.toFixed(1)}</span><span><i style="background:var(--amber)"></i>Predicted ${pw.toFixed(1)}</span><span><i style="background:#c3cde2"></i>Lost ${lost.toFixed(1)}</span></div>
+  <div class="goal"><h2 style="font-size:17px">To get ${gradeOf(S.target)} (${S.target}%)</h2>`;
+  if(!c.pendW)h+=`<span class="pill ${c.final>=S.target?"ok":"bad"}">${c.final>=S.target?"You already have it":"All work is done, you finish at "+c.final.toFixed(1)+"%"}</span>`;
+  else{const need=(S.target-c.earned)/c.pendW*100;
+    if(need<=0)h+=`<span class="pill ok">Already secured</span>`;
+    else if(need>100)h+=`<span class="pill bad">Not reachable</span><p class="hint">You would need ${need.toFixed(0)}% on the remaining work. Try a lower target.</p>`;
+    else{const hr=hoursFor(need,c);
+      h+=`<span class="pill ${need<=75?"ok":need<=90?"mid":"bad"}">${need<=75?"Doable":need<=90?"Tough but possible":"Very hard"}</span>
+      <div class="stats"><div><b>${need.toFixed(1)}%</b><small>average needed on the remaining work</small></div><div><b>${hr===null?"40+":hr} hrs</b><small>study per week suggested</small></div></div>`}}
+  $("out").innerHTML=h+"</div>";
+}
+
+// ---------- page 2: final plan ----------
+$("exam").value=S.exam||"";
+$("exam").oninput=()=>{S.exam=$("exam").value;save();renderFinal()};
+$("target2").onchange=()=>{S.target=+$("target2").value;$("target").value=S.target;save();renderFinal()};
+$("fsel").onchange=()=>{S.finalName=$("fsel").value;save();renderFinal()};
+function renderFinal(){
+  $("target2").value=S.target;
+  const c=calc(),pend=c.pend;
+  $("fsel").innerHTML="";pend.forEach(r=>$("fsel").add(new Option(r.n,r.n)));
+  if(!pend.length){$("fout").innerHTML='<p class="hint">Every assessment already has a score, so there is nothing left to plan.</p>';return}
+  const f=pend.find(r=>r.n===S.finalName)||pend[pend.length-1];$("fsel").value=f.n;
+  const need=(S.target-c.earned-(c.pendW-f.w)*c.rate)/f.w*100;
+  let h=`<p class="hint" style="margin-top:0">Other pending work is assumed at the model's prediction (${(c.rate*100).toFixed(0)}%). The rest has to come from ${f.n} (${f.w}% of the course).</p>`;
+  if(need<=0)h+=`<span class="pill ok">Secured</span> You can reach ${gradeOf(S.target)} even with a very low score on ${f.n}.`;
+  else if(need>100)h+=`<span class="pill bad">Not reachable</span> You would need ${need.toFixed(0)}% on ${f.n}. Pick a lower target grade.`;
+  else{const hr=hoursFor(need,c);
+    const days=S.exam?Math.ceil((new Date(S.exam+"T00:00")-new Date(today()+"T00:00"))/864e5):null;
+    h+=`<div class="stats"><div><b>${need.toFixed(1)}%</b><small>needed on ${f.n}</small></div>
+    <div><b>${hr===null?"40+":hr} hrs</b><small>per week</small></div>
+    <div><b>${hr===null?"-":(hr/7).toFixed(1)} hrs</b><small>per day</small></div>`;
+    if(days!==null&&days>0&&hr!==null)h+=`<div><b>${days}</b><small>days to the exam</small></div><div><b>${(hr*days/7).toFixed(0)} hrs</b><small>total until the exam</small></div>`;
+    h+=`</div>`;
+    if(days===null)h+=`<p class="hint">Pick the exam date to see your total hours.</p>`;
+    if(hr!==null)h+=`<div class="line"><button class="btn" id="setgoal">Use ${hr} hrs/week as my weekly goal</button></div>`}
+  $("fout").innerHTML=h;
+  if($("setgoal"))$("setgoal").onclick=()=>{S.hours=hoursFor(need,c);save();$("hours").value=S.hours;$("setgoal").textContent="Weekly goal set"};
+}
+
+// ---------- page 3: tracker ----------
+let t0=null;
+const fmt=s=>[s/3600,s%3600/60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
+setInterval(()=>{if(t0)$("clock").textContent=fmt((Date.now()-t0)/1000)},500);
+$("tbtn").onclick=()=>{
+  if(!t0){t0=Date.now();$("tbtn").textContent="Stop and save";$("tbtn").classList.add("stop")}
+  else{addLog(Math.round((Date.now()-t0)/1000));t0=null;$("clock").textContent="00:00:00";$("tbtn").textContent="Start";$("tbtn").classList.remove("stop")}};
+$("madd").onclick=()=>{const m=+$("mins").value;if(m>0){addLog(m*60);$("mins").value=""}};
+function addLog(s,d=today()){S.log.push({d,s,t:$("tsel").value||"General"});save();renderTracker()}
+$("clr").onclick=()=>{S.log=[];save();renderTracker()};
+$("demo").onclick=()=>{[6,5,4,3,2,1].forEach((b,i)=>{const d=new Date();d.setDate(d.getDate()-b);
+  S.log.push({d:d.toLocaleDateString("en-CA"),s:[3600,5400,2700,7200,3600,4500][i],t:"General"})});save();renderTracker()};
+$("tadd").onclick=()=>{const v=$("tnew").value.trim();if(v){S.topics.push({t:v,done:false});$("tnew").value="";save();renderTracker()}};
+$("tnew").onkeydown=e=>{if(e.key==="Enter")$("tadd").click()};
+const dayStr=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.toLocaleDateString("en-CA")};
+const dayTotal=d=>sum(S.log.filter(l=>l.d===d),l=>l.s);
+function renderTracker(){
+  const cur=$("tsel").value;$("tsel").innerHTML="";$("tsel").add(new Option("General","General"));
+  S.topics.filter(t=>!t.done).forEach(t=>$("tsel").add(new Option(t.t,t.t)));if(cur)$("tsel").value=cur;
+  const days=[6,5,4,3,2,1,0].map(o=>({d:dayStr(o),s:dayTotal(dayStr(o))}));
+  const wk=sum(days,x=>x.s)/3600,goal=S.hours||1;
+  let streak=0;for(let o=dayTotal(dayStr(0))?0:1;dayTotal(dayStr(o));o++)streak++;
+  $("tstats").innerHTML=`<div><b>${(dayTotal(dayStr(0))/3600).toFixed(1)}</b><small>hours today</small></div><div><b>${wk.toFixed(1)}</b><small>hours this week</small></div><div><b>${streak}</b><small>day streak</small></div>`;
+  $("wk").innerHTML=`<small class="hint" style="margin:0">${wk.toFixed(1)} of ${goal} hours weekly goal ${wk>=goal?"- goal reached":""}</small><div class="bar"><span style="width:${clamp(wk/goal*100,0,100)}%"></span></div>`;
+  const mx=Math.max(...days.map(x=>x.s),goal*3600/7,1);
+  $("chart").innerHTML=days.map(x=>`<div><i style="height:${x.s/mx*100}px"></i>${new Date(x.d+"T00:00").toLocaleDateString("en",{weekday:"short"})}</div>`).join("");
+  const dn=S.topics.filter(t=>t.done).length;
+  $("tprog").innerHTML=S.topics.length?`<small class="hint" style="margin:0">${dn} of ${S.topics.length} topics completed (${Math.round(dn/S.topics.length*100)}%)</small><div class="bar"><span style="width:${dn/S.topics.length*100}%"></span></div>`:'<p class="hint" style="margin-top:0">No topics yet. Add the chapters you need to finish before the final.</p>';
+  $("tlist").innerHTML="";
+  S.topics.forEach((t,i)=>{const d=document.createElement("div");d.className="todo"+(t.done?" d":"");
+    d.innerHTML='<input type="checkbox"><span></span><small class="hint" style="margin:0"></small><button class="x">&times;</button>';
+    d.querySelector("span").textContent=t.t;d.querySelector("input").checked=t.done;
+    d.querySelector("small").textContent=(sum(S.log.filter(l=>l.t===t.t),l=>l.s)/3600).toFixed(1)+" hrs";
+    d.querySelector("input").onchange=e=>{t.done=e.target.checked;save();renderTracker()};
+    d.querySelector(".x").onclick=()=>{S.topics.splice(i,1);save();renderTracker()};
+    $("tlist").appendChild(d)});
+}
+
+// ---------- page 4: what-if ----------
+function renderWhatIf(){const c=calc();
+  $("wh").value=S.hours;$("wa").value=S.att;$("ws").value=Math.round(c.rate*100);wi(false)}
+function wi(fromScore){
+  const h=+$("wh").value,a=+$("wa").value,c0=calc(h,a);
+  if(!fromScore)$("ws").value=Math.round(c0.rate*100);
+  const sc=+$("ws").value,c=calc(h,a,sc),base=calc();
+  $("vh").textContent=h+" hrs";$("va").textContent=a+"%";$("vs").textContent=sc+"%";
+  const d=c.final-base.final;
+  $("wout").innerHTML=`<div class="grade-box"><div class="ring" style="--p:${clamp(c.final,0,100)}"><div>${gradeOf(c.final)}</div></div>
+  <div><div class="big">${c.final.toFixed(1)}%</div><div class="hint" style="margin:0">${Math.abs(d)<.05?"Same as your current prediction.":(d>0?"+":"")+d.toFixed(1)+" points compared with your current prediction."}</div></div></div>`}
+$("wh").oninput=$("wa").oninput=()=>wi(false);$("ws").oninput=()=>wi(true);
+
+// ---------- navigation ----------
+const PAGES={predict:renderResult,final:renderFinal,tracker:renderTracker,whatif:renderWhatIf};
+function route(){const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):"predict";
+  Object.keys(PAGES).forEach(k=>$("p-"+k).hidden=k!==p);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+p));PAGES[p]()}
+addEventListener("hashchange",route);
+buildRows();route();
+</script>
+</body>
+</html>
